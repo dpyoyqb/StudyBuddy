@@ -62,8 +62,8 @@ Jedes Teammitglied ergänzt seine Rolle über einen eigenen Feature-Branch (sieh
 
 ### Edgar Siegler
 
-- **Rolle:** ...
-- **Aufgaben:** ...
+- **Rolle:** Konzeptentwicklung
+- **Aufgaben:** Entwicklung von Ideen und Konzepten
 
 
 ## Mitarbeit
