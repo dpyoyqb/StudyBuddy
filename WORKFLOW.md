@@ -7,7 +7,7 @@
 | Hannah Ribbers | Anforderungen und Sicherheit |
 | Patrick Schneider | Quality Control und Corporate Design |
 | Leon Rentsch | [Rolle] |
-| Edgar Siegler | [Rolle] |
+| Edgar Siegler | Konzeptentwicklung |
 
 ## Unsere Branching-Strategie
 
