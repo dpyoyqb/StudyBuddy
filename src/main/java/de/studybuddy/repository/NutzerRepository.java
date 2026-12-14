@@ -3,20 +3,16 @@ package de.studybuddy.repository;
 import de.studybuddy.domain.Nutzer;
 
 /*
- * =====================================================================
  *  StudyBuddy – NutzerRepository.java   (Schicht: repository)
- * =====================================================================
  *  Design Pattern: REPOSITORY
- *    Kapselt den Datenzugriff. Der Rest des Programms weiß nicht, OB die
- *    Nutzer im Arbeitsspeicher, in einer Datei oder in einer Datenbank liegen.
+ *    kapselt Datenzugriff.
+ *    Restprogramm weiß nicht, ob Nutzer im Arbeitsspeicher, in einer Datei/ in einer Datenbank liegen
  *
  *  SOLID – Dependency Inversion (DIP):
- *    AnmeldeService hängt von diesem INTERFACE ab, nicht von einer
- *    konkreten Klasse. Später kommt z. B. ein DatenbankNutzerRepository
- *    dazu, ohne dass AnmeldeService geändert werden muss (Open/Closed).
+ *    AnmeldeService hängt von INTERFACE ab, nicht von konkreten Klasse
+ *    später kommt z. B. ein DatenbankNutzerRepository dazu ohne, dass AnmeldeService geändert werden muss (Open/Closed)
  *
- *  Im Klassendiagramm (Reflexion Woche 6) noch als "NutzerSpeicher" notiert.
- * =====================================================================
+ *  Klassendiagramm (Reflexion Woche 6) noch als "NutzerSpeicher" notiert.
  */
 public interface NutzerRepository {
 

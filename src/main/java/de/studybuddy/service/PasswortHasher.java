@@ -1,23 +1,19 @@
 package de.studybuddy.service;
 
 /*
- * =====================================================================
  *  StudyBuddy – PasswortHasher.java   (Schicht: service)
- * =====================================================================
  *  Design Pattern: STRATEGY
- *    Das Hash-Verfahren ist austauschbar. Heute PBKDF2 (im JDK eingebaut),
- *    später evtl. Argon2 oder bcrypt (so steht es in NF01).
- *    Zum Wechseln wird nur eine neue Klasse geschrieben, die dieses
- *    Interface umsetzt – AnmeldeService bleibt unverändert.
+ *    Hash-Verfahren ist austauschbar.
+ *    gerade PBKDF2 (im JDK eingebaut) später evtl. Argon2 (Hinweis Prof.)
+ *    Wechseln: nur eine neue Klasse geschrieben (die dieses Interface umsetzt – AnmeldeService unverändert)
  *
- *  SOLID – Open/Closed (OCP): offen für neue Verfahren, geschlossen für Änderung.
- * =====================================================================
+ *  SOLID – Open/Closed (OCP): offen für neue Verfahren, geschlossen für Änderung
  */
 public interface PasswortHasher {
 
-    /** Macht aus einem Klartext-Passwort einen speicherbaren Hash-Text. */
+    /** macht aus Klartext-Passwort speicherbaren Hash-Text */
     String hashErzeugen(String passwort);
 
-    /** Prüft, ob das eingegebene Passwort zum gespeicherten Hash passt. */
+    /** prüft, ob eingegebene Passwort zum gespeicherten Hash passt */
     boolean passwortPruefen(String passwort, String gespeicherterHash);
 }

@@ -6,16 +6,13 @@ import java.util.HashMap;
 import java.util.Map;
 
 /*
- * =====================================================================
  *  StudyBuddy – InMemoryNutzerRepository.java   (Schicht: repository)
- * =====================================================================
- *  Erste, einfache Umsetzung des NutzerRepository:
- *  Nutzer liegen nur im Arbeitsspeicher -> nach dem Beenden ist alles weg.
- *  Reicht für den Prototyp und ist ideal für Tests (Blatt 10).
+ *  erste, einfache Umsetzung NutzerRepository:
+ *  Nutzer liegen nur im Arbeitsspeicher -> nach Beenden: alles weg
+ *  reicht für Prototyp & ideal für Tests (Blatt 10)
  *
- *  Vorher: zwei HashMaps direkt in AnmeldeLogik (E-Mail->Hash, E-Mail->Name).
- *  Jetzt: eine Map E-Mail -> Nutzer-Objekt.
- * =====================================================================
+ *  vorher: 2 HashMaps direkt in AnmeldeLogik (E-Mail->Hash, E-Mail->Name)
+ *  jetzt: 1 Map E-Mail -> Nutzer-Objekt
  */
 public class InMemoryNutzerRepository implements NutzerRepository {
 

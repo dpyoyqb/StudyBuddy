@@ -8,20 +8,15 @@ import de.studybuddy.service.Pbkdf2PasswortHasher;
 import de.studybuddy.ui.AnmeldeFenster;
 
 /*
- * =====================================================================
  *  StudyBuddy – Main.java
- * =====================================================================
- *  Startet die Anwendung und "steckt die Schichten zusammen":
+ *  startet Anwendung & steckt die Schichten zusammen:
  *    repository  ->  service  ->  ui
- *  Nur hier wird entschieden, WELCHE konkreten Klassen benutzt werden
- *  (InMemory statt Datenbank, PBKDF2 statt Argon2). Alle anderen Klassen
- *  kennen nur die Interfaces (Dependency Inversion).
+ *  nur hier entschieden: WELCHE konkreten Klassen benutzt (InMemory statt Datenbank, PBKDF2 statt Argon2)
+ *  alle anderen Klassen kennen nur Interfaces (Dependency Inversion)
  *
- *  Starten: in IntelliJ auf den grünen Pfeil neben main klicken
- *           oder: mvn compile exec:java  (siehe README)
- *  Wichtig: Arbeitsverzeichnis = Projektordner, sonst werden die Bilder
- *           aus StudyBuddy_Bilder/ nicht gefunden.
- * =====================================================================
+ *  starten: in IntelliJ auf grünen Pfeil neben main klicken oder: mvn compile exec:java
+ *  wichtig: Arbeitsverzeichnis = Projektordner, sonst werden Bilder
+ *           aus StudyBuddy_Bilder/ nicht gefunden
  */
 public class Main {
 
@@ -30,7 +25,7 @@ public class Main {
         PasswortHasher hasher = new Pbkdf2PasswortHasher();
         AnmeldeService anmeldeService = new AnmeldeService(repository, hasher);
 
-        // Testkonto, solange es noch keine Registrierungs-Oberfläche gibt
+        // Testkonto: solange noch keine Registrierungs-Oberfläche
         //   E-Mail:   test@bht-berlin.de
         //   Passwort: StudyBuddy2026!
         anmeldeService.registrieren("test@bht-berlin.de", "Test", "StudyBuddy2026!");
