@@ -1,6 +1,6 @@
 /*
  * =====================================================================
- *  StudyBuddy – AnmeldeFenster.java
+ *  StudyBuddy – AnmeldeFenster.java   (Schicht: ui)
  * =====================================================================
  *  Das Fenster, das der Nutzer sieht. Gebaut mit "Swing", der
  *  Oberflächen-Bibliothek, die in Java schon eingebaut ist.
@@ -16,8 +16,16 @@
  *    JTextField = ein Eingabefeld
  *    JPasswordField = Eingabefeld, das Punkte statt Buchstaben zeigt
  *    JButton    = ein Knopf
+ *
+ *  Architektur: Das Fenster spricht NUR mit dem AnmeldeService, nie direkt
+ *  mit dem Repository (3-Schichten-Regel: ui -> service -> repository).
  * =====================================================================
  */
+
+package de.studybuddy.ui;
+
+import de.studybuddy.domain.Nutzer;
+import de.studybuddy.service.AnmeldeService;
 
 import javax.swing.*;   // alle Swing-Bausteine (JFrame, JButton, ...)
 import java.awt.*;      // Farben, Schriften, Layouts
@@ -35,7 +43,7 @@ public class AnmeldeFenster extends JFrame {
     // -----------------------------------------------------------------
     //  Bestandteile, auf die wir später noch zugreifen müssen (deshalb hier oben als "Attribute" und nicht nur lokal)
     // -----------------------------------------------------------------
-    private AnmeldeLogik logik;                          // die Prüf-Logik aus der anderen Datei
+    private final AnmeldeService anmeldeService;         // die Prüf-Logik aus der Service-Schicht
     private JTextField emailFeld = new JTextField();
     private JPasswordField passwortFeld = new JPasswordField();
     private JLabel fehlerText = new JLabel(" ");          // " " statt "", damit die Zeile Platz behält
@@ -49,8 +57,8 @@ public class AnmeldeFenster extends JFrame {
     // =================================================================
     //  Konstruktor: wird einmal aufgerufen, wenn das Fenster erzeugt wird
     // =================================================================
-    public AnmeldeFenster(AnmeldeLogik logik) {
-        this.logik = logik;
+    public AnmeldeFenster(AnmeldeService anmeldeService) {
+        this.anmeldeService = anmeldeService;
 
         // Grundeinstellungen des Fensters
         setTitle("StudyBuddy – Anmelden");
@@ -182,24 +190,24 @@ public class AnmeldeFenster extends JFrame {
 
         // 3. Ist es eine Hochschul-Adresse? (F01)
         // (hier: wenn es keine ist, dann...)
-        if (!logik.istUniEmail(email)) {
+        if (!anmeldeService.istUniEmail(email)) {
             fehlerText.setText("Nur Hochschul-Adressen (@bht-berlin.de) erlaubt.");
             return;
         }
 
         // 4. Passen E-Mail und Passwort?
-        String name = logik.anmelden(email, passwort);
+        Nutzer nutzer = anmeldeService.anmelden(email, passwort);
         passwortFeld.setText("");   // Passwort-Feld wird immer geleert, egal ob richtig o. falsch
 
-        //Wenn kein Name zurückkommt, dann war etwas falsch
-        if (name == null) {
+        //Wenn kein Nutzer zurückkommt, dann war etwas falsch
+        if (nutzer == null) {
             // Absichtlich allgemein: nicht verraten, ob E-Mail existiert o. nur  Passwort falsch -> verhindert herausfinden, welche Adressen registriert
             fehlerText.setText("E-Mail-Adresse oder Passwort ist falsch.");
             return;
         }
 
         // 5. Alles ist richtig -> Begrüßung anzeigen (F02)
-        begruessungText.setText("Hallo " + name + "!");
+        begruessungText.setText("Hallo " + nutzer.getName() + "!");
         seitenWechsler.show(seiten, "begruessung");
     }
 
