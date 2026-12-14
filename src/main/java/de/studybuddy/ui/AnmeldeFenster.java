@@ -1,11 +1,12 @@
 /*
  *  StudyBuddy – AnmeldeFenster.java   (Schicht: ui)
  *  Fenster: sieht der Nutzer
- *  gebaut mit "Swing" (Oberflächen-Bibliothek(in Java schon eingebaut)
+ *  gebaut mit "Swing" (Oberflächen-Bibliothek, in Java schon eingebaut)
  *
- *  Fenster 2 "Seiten", zwischen denen wir umschalten:
- *    Seite "login"       -> E-Mail, Passwort, Knopf "Anmelden"
- *    Seite "begruessung" -> Teddybär winkt & sagt Hallo (F02)
+ *  Fenster hat 3 "Seiten", zwischen denen wir umschalten:
+ *    Seite "login"         -> E-Mail, Passwort, Knopf "Anmelden"
+ *    Seite "registrieren"  -> Name, E-Mail, Passwort 2x, Knopf "Konto anlegen" (F01, NF01)
+ *    Seite "begruessung"   -> Teddybär winkt & sagt Hallo (F02)
  *
  *  wichtige Begriffe:
  *    JFrame     = Fenster selbst
@@ -15,7 +16,9 @@
  *    JPasswordField = Eingabefeld, das Punkte statt Buchstaben zeigt
  *    JButton    = ein Knopf
  *
- *  Architektur: Fenster spricht NUR mit AnmeldeService, nie direkt mit Repository (3-Schichten-Regel: ui -> service -> repository)
+ *  Architektur: Fenster spricht NUR mit AnmeldeService, nie direkt mit Repository
+ *               (3-Schichten-Regel: ui -> service -> repository)
+ *  Clean Code:  Aussehen (Farben, Größen, Knöpfe) liegt in Stil.java (SRP, DRY)
  */
 
 package de.studybuddy.ui;
@@ -24,45 +27,70 @@ import de.studybuddy.domain.Nutzer;
 import de.studybuddy.service.AnmeldeService;
 
 import javax.swing.*;   // alle Swing-Bausteine (JFrame, JButton, ...)
-import java.awt.*;      // Farben, Schriften, Layouts
+import java.awt.*;      // Layouts
 
-// "extends JFrame": Klasse ist ein Fenster & erbt alles, was ein normales Fenster kann (Titel, Größe, sichtbar machen, ...)
+// "extends JFrame": Klasse ist ein Fenster & erbt alles, was ein normales Fenster kann
 public class AnmeldeFenster extends JFrame {
 
-    // -----------------------------------------------------------------
-    //  Farben (aus unserem Logo)
-    // -----------------------------------------------------------------
-    private final Color BRAUN = new Color(158, 82, 40);
-    private final Color BRAUN_DUNKEL = new Color(74, 44, 24);
-    private final Color ROT = new Color(179, 38, 30);
+    //  Fenstergröße in Pixeln
+    private static final int FENSTER_BREITE = 420;
+    private static final int FENSTER_HOEHE = 640;
 
-    // -----------------------------------------------------------------
-    //  Bestandteile, auf die wir später noch zugreifen müssen (deshalb hier oben als "Attribute" & nicht nur lokal)
-    // -----------------------------------------------------------------
-    private final AnmeldeService anmeldeService;         // Prüf-Logik aus Service-Schicht
-    private JTextField emailFeld = new JTextField();
-    private JPasswordField passwortFeld = new JPasswordField();
-    private JLabel fehlerText = new JLabel(" ");          // " " statt "", damit Zeile Platz behält
-    private JLabel begruessungText = new JLabel("Hallo!");
+    //  Bildbreiten in Pixeln
+    private static final int LOGO_BREITE = 220;
+    private static final int TEDDY_BREITE = 180;
+    private static final int SCHRIFT_BEGRUESSUNG = 24;
 
-    // Umschalten zwischen 2 Seiten
-    private CardLayout seitenWechsler = new CardLayout();
-    private JPanel seiten = new JPanel(seitenWechsler);
+    //  Abstände zwischen Elementen in Pixeln
+    private static final int ABSTAND_KLEIN = 10;
+    private static final int ABSTAND_MITTEL = 12;
+    private static final int ABSTAND_GROSS = 20;
+
+    //  Bildpfade (relativ zum Projektordner)
+    private static final String LOGO_PFAD = "StudyBuddy_Bilder/Logo.png";
+    private static final String TEDDY_PFAD = "StudyBuddy_Bilder/Hello.png";
+
+    //  Namen der Seiten für den Seitenwechsler (Tippfehler im Text -> Compilerfehler statt stiller Fehler)
+    private static final String SEITE_LOGIN = "login";
+    private static final String SEITE_REGISTRIEREN = "registrieren";
+    private static final String SEITE_BEGRUESSUNG = "begruessung";
+
+    //  Logik aus Service-Schicht
+    private final AnmeldeService anmeldeService;
+
+    //  Felder Login-Seite (Attribute, weil Klick-Methoden sie auslesen)
+    private final JTextField loginEmailFeld = new JTextField();
+    private final JPasswordField loginPasswortFeld = new JPasswordField();
+    private final JLabel loginMeldung = Stil.meldungsZeile();
+    private final JButton anmeldenKnopf = Stil.hauptKnopf("Anmelden");
+
+    //  Felder Registrieren-Seite
+    private final JTextField regNameFeld = new JTextField();
+    private final JTextField regEmailFeld = new JTextField();
+    private final JPasswordField regPasswortFeld = new JPasswordField();
+    private final JPasswordField regPasswortWiederholungFeld = new JPasswordField();
+    private final JLabel regMeldung = Stil.meldungsZeile();
+
+    //  Begrüßung: Name erst nach Anmeldung bekannt
+    private final JLabel begruessungText = Stil.ueberschrift("Hallo!", SCHRIFT_BEGRUESSUNG);
+
+    //  Umschalten zwischen Seiten
+    private final CardLayout seitenWechsler = new CardLayout();
+    private final JPanel seiten = new JPanel(seitenWechsler);
 
 
-    //  Konstruktor: einmal aufgerufen, wenn Fenster erzeugt wird
+    /** baut Fenster mit allen Seiten & zeigt zuerst die Login-Seite */
     public AnmeldeFenster(AnmeldeService anmeldeService) {
         this.anmeldeService = anmeldeService;
 
-        // Grundeinstellungen Fenster
-        setTitle("StudyBuddy – Anmelden");
-        setSize(420, 600);                         // Breite, Höhe in Pixeln
+        setTitle("StudyBuddy");
+        setSize(FENSTER_BREITE, FENSTER_HOEHE);
         setLocationRelativeTo(null);               // in Bildschirmmitte öffnen
         setDefaultCloseOperation(EXIT_ON_CLOSE);   // Programm beenden, wenn man Fenster schließt
 
-        // beide Seiten bauen & Seitenwechsler geben
-        seiten.add(loginSeiteBauen(), "login");
-        seiten.add(begruessungsSeiteBauen(), "begruessung");
+        seiten.add(loginSeiteBauen(), SEITE_LOGIN);
+        seiten.add(registrierSeiteBauen(), SEITE_REGISTRIEREN);
+        seiten.add(begruessungsSeiteBauen(), SEITE_BEGRUESSUNG);
         add(seiten);
 
         // Enter-Taste: wie Klick auf "Anmelden"
@@ -70,195 +98,166 @@ public class AnmeldeFenster extends JFrame {
     }
 
 
-    //  1. Seite: Anmeldeformular
-
-    // Knopf auch im Konstruktor (für Enter-Taste)
-    private JButton anmeldenKnopf = new JButton("Anmelden");
+    // =================================================================
+    //  Seiten bauen
+    // =================================================================
 
     private JPanel loginSeiteBauen() {
-        JPanel seite = neueSeite();
+        JPanel seite = Stil.neueSeite();
+        seite.add(Stil.bild(LOGO_PFAD, LOGO_BREITE));
+        seite.add(Stil.ueberschrift("Willkommen zurück!"));
+        seite.add(Box.createVerticalStrut(ABSTAND_GROSS));
 
-        // Logo oben (Bild aus unserem Ordner)
-        seite.add(bildLaden("StudyBuddy_Bilder/Logo.png", 220));
+        feldMitBeschriftung(seite, "Hochschul-E-Mail (@bht-berlin.de)", loginEmailFeld);
+        feldMitBeschriftung(seite, "Passwort", loginPasswortFeld);
+        seite.add(Box.createVerticalStrut(ABSTAND_KLEIN));
 
-        // Überschrift
-        JLabel titel = new JLabel("Willkommen zurück!");
-        titel.setFont(new Font("SansSerif", Font.BOLD, 22));
-        titel.setForeground(BRAUN_DUNKEL);
-        seite.add(titel);
-        seite.add(Box.createVerticalStrut(20));    // 20 Pixel Abstand
-
-        // E-Mail: Beschriftung + Feld
-        seite.add(new JLabel("Hochschul-E-Mail (@bht-berlin.de)"));
-        seite.add(emailFeld);
-        seite.add(Box.createVerticalStrut(12));
-
-        // Passwort: Beschriftung + Feld
-        seite.add(new JLabel("Passwort"));
-        seite.add(passwortFeld);
-        seite.add(Box.createVerticalStrut(20));
-
-        // Knopf "Anmelden"
-        knopfGestalten(anmeldenKnopf);
-        // Klick -> Methode anmeldenGeklickt() aufrufen
-        // "e -> ..." ist eine Kurzschreibweise (Lambda) für "wenn geklickt, dann ..."
-        anmeldenKnopf.addActionListener(e -> anmeldenGeklickt());
+        anmeldenKnopf.addActionListener(e -> anmeldenGeklickt());   // Lambda: "wenn geklickt, dann ..."
         seite.add(anmeldenKnopf);
-        seite.add(Box.createVerticalStrut(10));
+        seite.add(Box.createVerticalStrut(ABSTAND_KLEIN));
+        seite.add(loginMeldung);
 
-        // Platz für Fehlermeldungen (anfangs leer)
-        fehlerText.setForeground(ROT);
-        seite.add(fehlerText);
+        JButton zurRegistrierung = Stil.linkKnopf("Noch kein Konto? Jetzt registrieren");
+        zurRegistrierung.addActionListener(e -> seiteZeigen(SEITE_REGISTRIEREN));
+        seite.add(zurRegistrierung);
 
-        // alle Felder gleich breit machen & linksbündig ausrichten -> sieht besser aus
-        felderAusrichten(seite);
+        Stil.felderAusrichten(seite);
         return seite;
     }
 
+    private JPanel registrierSeiteBauen() {
+        JPanel seite = Stil.neueSeite();
+        seite.add(Stil.ueberschrift("Konto anlegen"));
+        seite.add(Box.createVerticalStrut(ABSTAND_GROSS));
 
-    // 2. Seite: Begrüßung durch Teddybären (F02)
-    // Seite sieht man nach erfolgreicher Anmeldung
+        feldMitBeschriftung(seite, "Name (wird bei der Begrüßung angezeigt)", regNameFeld);
+        feldMitBeschriftung(seite, "Hochschul-E-Mail (@bht-berlin.de)", regEmailFeld);
+        feldMitBeschriftung(seite, "Passwort (mind. " + AnmeldeService.MIN_PASSWORT_LAENGE + " Zeichen)", regPasswortFeld);
+        feldMitBeschriftung(seite, "Passwort wiederholen", regPasswortWiederholungFeld);
+        seite.add(Box.createVerticalStrut(ABSTAND_KLEIN));
+
+        JButton kontoAnlegenKnopf = Stil.hauptKnopf("Konto anlegen");
+        kontoAnlegenKnopf.addActionListener(e -> registrierenGeklickt());
+        seite.add(kontoAnlegenKnopf);
+        seite.add(Box.createVerticalStrut(ABSTAND_KLEIN));
+        seite.add(regMeldung);
+
+        JButton zurueckZumLogin = Stil.linkKnopf("Schon registriert? Zur Anmeldung");
+        zurueckZumLogin.addActionListener(e -> seiteZeigen(SEITE_LOGIN));
+        seite.add(zurueckZumLogin);
+
+        Stil.felderAusrichten(seite);
+        return seite;
+    }
+
+    // Seite nach erfolgreicher Anmeldung (F02)
     private JPanel begruessungsSeiteBauen() {
-        JPanel seite = neueSeite();
-
-        //etwas Platz nach oben lassen -> sieht besser aus
-        seite.add(Box.createVerticalStrut(30));
-        //Bild vom winkenden Teddy (aus Ordner)
-        seite.add(bildLaden("StudyBuddy_Bilder/Hello.png", 180));
-        //Platz zwischen Bild & Text -> sieht besser aus
-        seite.add(Box.createVerticalStrut(16));
-
-        //Text groß & fett in dunkelbraun
-        //Name erst bei Anmeldung eingesetzt
-        begruessungText.setFont(new Font("SansSerif", Font.BOLD, 24));
-        begruessungText.setForeground(BRAUN_DUNKEL);
+        JPanel seite = Stil.neueSeite();
+        seite.add(Box.createVerticalStrut(ABSTAND_GROSS));
+        seite.add(Stil.bild(TEDDY_PFAD, TEDDY_BREITE));
+        seite.add(Box.createVerticalStrut(ABSTAND_MITTEL));
         seite.add(begruessungText);
-
-        //weiterer Willkommenssatz
         seite.add(new JLabel("Schön, dass du da bist. Lass uns gemeinsam lernen!"));
+        seite.add(Box.createVerticalStrut(ABSTAND_GROSS));
 
-        //Platz lassen vor Abmelden Knopf
-        seite.add(Box.createVerticalStrut(24));
-
-        // Knopf "Abmelden" (in passender Farbe) erstellen
-        JButton abmeldenKnopf = new JButton("Abmelden");
-        knopfGestalten(abmeldenKnopf);
-
-        //Aktionen, nachdem "Abmelden" geklickt wurde
-        abmeldenKnopf.addActionListener(e -> {
-            emailFeld.setText(""); // E-Mail-Feld leeren
-            passwortFeld.setText(""); //Passwort-Feld leeren
-            fehlerText.setText(" "); //mögliche alte Fehlermeldung entfernen
-            seitenWechsler.show(seiten, "login"); // zur Anmeldeseite zurück wechseln
-        });
-        //Knopf auf Seite ablegen
+        JButton abmeldenKnopf = Stil.hauptKnopf("Abmelden");
+        abmeldenKnopf.addActionListener(e -> seiteZeigen(SEITE_LOGIN));
         seite.add(abmeldenKnopf);
 
-        //gut ausrichten alles
-        felderAusrichten(seite);
-
-        //fertige Seite
+        Stil.felderAusrichten(seite);
         return seite;
     }
 
+    // DRY: Beschriftung + Feld + Abstand kam vorher für jedes Feld einzeln vor
+    private void feldMitBeschriftung(JPanel seite, String beschriftung, JTextField feld) {
+        seite.add(new JLabel(beschriftung));
+        seite.add(feld);
+        seite.add(Box.createVerticalStrut(ABSTAND_MITTEL));
+    }
 
-    // Klick auf "Anmelden"
-    // Methode läuft immer, wenn "Anmelden" geklickt wird/Enter gedrückt wird
+
+    // =================================================================
+    //  Klick-Aktionen
+    // =================================================================
+
+    // läuft bei Klick auf "Anmelden" oder Enter
     private void anmeldenGeklickt() {
+        String email = loginEmailFeld.getText();
+        String passwort = new String(loginPasswortFeld.getPassword());
+        loginPasswortFeld.setText("");   // Passwort nie länger als nötig im Feld lassen
 
-        // 1. Eingaben aus Feldern holen
-        String email = emailFeld.getText();
-        String passwort = new String(passwortFeld.getPassword());
-
-        // 2. Ist ein Feld leer?
         if (email.isBlank() || passwort.isEmpty()) {
-            fehlerText.setText("Bitte E-Mail und Passwort eingeben.");
-            return;   // beendet Methode –> Rest übersprungen
+            fehlerAnzeigen(loginMeldung, "Bitte E-Mail und Passwort eingeben.");
+            return;
         }
-
-        // 3. Ist es eine Hochschul-Adresse? (F01)
-        // (hier: wenn keine, dann...)
         if (!anmeldeService.istUniEmail(email)) {
-            fehlerText.setText("Nur Hochschul-Adressen (@bht-berlin.de) erlaubt.");
+            fehlerAnzeigen(loginMeldung, "Nur Hochschul-Adressen (@bht-berlin.de) erlaubt.");
             return;
         }
 
-        // 4. Passen E-Mail & Passwort?
         Nutzer nutzer = anmeldeService.anmelden(email, passwort);
-        passwortFeld.setText("");   // Passwort-Feld immer geleert, egal ob richtig/ falsch
-
-        //wenn kein Nutzer zurückkommt, dann etwas falsch
         if (nutzer == null) {
-            // absichtlich allgemein: nicht verraten, ob E-Mail existiert/ nur  Passwort falsch -> verhindert herausfinden, welche Adressen registriert
-            fehlerText.setText("E-Mail-Adresse oder Passwort ist falsch.");
+            // absichtlich allgemein: verrät nicht, ob E-Mail registriert ist
+            fehlerAnzeigen(loginMeldung, "E-Mail-Adresse oder Passwort ist falsch.");
             return;
         }
 
-        // 5. alles richtig -> Begrüßung anzeigen (F02)
         begruessungText.setText("Hallo " + nutzer.getName() + "!");
-        seitenWechsler.show(seiten, "begruessung");
+        seiteZeigen(SEITE_BEGRUESSUNG);
     }
 
+    // läuft bei Klick auf "Konto anlegen"
+    private void registrierenGeklickt() {
+        String passwort = new String(regPasswortFeld.getPassword());
+        String wiederholung = new String(regPasswortWiederholungFeld.getPassword());
 
-
-    //  Hilfsmethoden:für Aufgaben, die mehrmals vorkommen
-
-    //leere Seite erstellen
-    //für beide Seiten
-    private JPanel neueSeite() {
-        //neue leere Fläche
-        JPanel seite = new JPanel();
-        // BoxLayout Y_AXIS -> alles, was man hinzufügt -> untereinander
-        seite.setLayout(new BoxLayout(seite, BoxLayout.Y_AXIS));
-        //Hintergrund: weiß
-        seite.setBackground(Color.WHITE);
-        // Innenabstand: oben, links, unten, rechts
-        seite.setBorder(BorderFactory.createEmptyBorder(20, 40, 20, 40));
-        //fertige Seite zurück
-        return seite;
-    }
-
-    //Knopf in gewünschten Farben gestalten
-    //für "Anmelden" & "Abmelden"
-    private void knopfGestalten(JButton knopf) {
-        knopf.setBackground(BRAUN); //Hintergrund: braun
-        knopf.setForeground(Color.WHITE); //Schrift: weiß
-        knopf.setFont(new Font("SansSerif", Font.BOLD, 15)); //Schrift
-        knopf.setOpaque(true);
-        knopf.setBorderPainted(false);
-        knopf.setFocusPainted(false);
-    }
-
-  // Elemente ausrichten (linksbündig)
-    private void felderAusrichten(JPanel seite) {
-        //jedes Element durchgehen
-        for (Component teil : seite.getComponents()) {
-            //linksbündig ausrichten
-            ((JComponent) teil).setAlignmentX(Component.LEFT_ALIGNMENT);
-            //Eingabefeld/ Knopf? -> so breit wie möglich (aber nur 40 Pixel hoch)
-            if (teil instanceof JTextField || teil instanceof JButton) {
-                // volle Breite, aber feste Höhe von 40 Pixeln
-                teil.setMaximumSize(new Dimension(Integer.MAX_VALUE, 40));
-            }
-        }
-    }
-
-  // Bild laden
-    // holt Bild aus Ordner & macht es kleiner
-    private JLabel bildLaden(String pfad, int breite) {
-        // Bild (aus Datei) laden
-        ImageIcon original = new ImageIcon(pfad);
-
-        // Bild nicht gefunden - Breite 0/ kleiner
-        if (original.getIconWidth() <= 0) {
-            System.out.println("Bild nicht gefunden: " + pfad); //Hinweis
-            return new JLabel("StudyBuddy"); //stattdessen Text
+        // Vergleich gehört in die UI: Service bekommt nur EIN Passwort
+        if (!passwort.equals(wiederholung)) {
+            fehlerAnzeigen(regMeldung, "Die Passwörter stimmen nicht überein.");
+            return;
         }
 
-        // verkleinern (Höhe passend zur Breite, damit es nicht verzerrt wird)
-        int hoehe = breite * original.getIconHeight() / original.getIconWidth();
-        Image klein = original.getImage().getScaledInstance(breite, hoehe, Image.SCALE_SMOOTH);
-        //verkleinertes Bild zurück
-        return new JLabel(new ImageIcon(klein));
+        try {
+            anmeldeService.registrieren(regEmailFeld.getText(), regNameFeld.getText(), passwort);
+        } catch (IllegalArgumentException e) {
+            // Service prüft Regeln & liefert verständliche Meldung -> einfach anzeigen
+            fehlerAnzeigen(regMeldung, e.getMessage());
+            return;
+        }
+
+        String email = regEmailFeld.getText().trim();
+        seiteZeigen(SEITE_LOGIN);
+        loginEmailFeld.setText(email);   // Nutzer muss E-Mail nicht nochmal tippen
+        erfolgAnzeigen(loginMeldung, "Konto angelegt – bitte jetzt anmelden.");
+    }
+
+
+    // =================================================================
+    //  Hilfsmethoden
+    // =================================================================
+
+    /** wechselt die Seite & räumt alle Eingaben auf, damit keine alten Daten stehen bleiben */
+    private void seiteZeigen(String seitenName) {
+        allesLeeren();
+        seitenWechsler.show(seiten, seitenName);
+    }
+
+    private void allesLeeren() {
+        for (JTextField feld : new JTextField[]{loginEmailFeld, loginPasswortFeld,
+                regNameFeld, regEmailFeld, regPasswortFeld, regPasswortWiederholungFeld}) {
+            feld.setText("");
+        }
+        loginMeldung.setText(" ");
+        regMeldung.setText(" ");
+    }
+
+    private void fehlerAnzeigen(JLabel zeile, String text) {
+        zeile.setForeground(Stil.ROT);
+        zeile.setText(text);
+    }
+
+    private void erfolgAnzeigen(JLabel zeile, String text) {
+        zeile.setForeground(Stil.GRUEN);
+        zeile.setText(text);
     }
 }

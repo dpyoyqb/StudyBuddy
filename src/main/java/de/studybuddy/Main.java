@@ -25,7 +25,7 @@ public class Main {
         PasswortHasher hasher = new Pbkdf2PasswortHasher();
         AnmeldeService anmeldeService = new AnmeldeService(repository, hasher);
 
-        // Testkonto: solange noch keine Registrierungs-Oberfläche
+        // Testkonto zum schnellen Ausprobieren (Registrieren geht auch über Oberfläche)
         //   E-Mail:   test@bht-berlin.de
         //   Passwort: StudyBuddy2026!
         anmeldeService.registrieren("test@bht-berlin.de", "Test", "StudyBuddy2026!");
