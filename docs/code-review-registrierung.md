@@ -44,11 +44,6 @@
 2. *(vom Reviewer auszufüllen)*
 3. *(vom Reviewer auszufüllen)*
 
-> **Hinweise für den Reviewer – Stellen, die man hinterfragen kann:**
-> - `Nutzer` vergibt IDs über einen `static`-Zähler – ist das langfristig sinnvoll?
-> - `Stil.felderAusrichten()` macht auch die Link-Knöpfe volle Breite – gewollt?
-> - Tests mit PBKDF2 (210.000 Iterationen) sind langsam – Test-Hasher für Blatt 10?
-> - `AnmeldeService.anmelden()` gibt `null` zurück – wäre `Optional<Nutzer>` klarer?
 
 ## Kritische Punkte (falls vorhanden)
 - *(vom Reviewer auszufüllen, ggf. „keine“)*
