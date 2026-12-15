@@ -33,7 +33,8 @@ Die beiden Stories bauen aufeinander auf: Ohne Registrierung gibt es keine Nutze
 - [x] Registrieren-Seite im `AnmeldeFenster` mit Name, E-Mail, Passwort, Passwort-Wiederholung (Verantwortlich: Hannah, 45 Min.)
 - [x] Wechsel zwischen Login- und Registrieren-Seite (Verantwortlich: Hannah, 10 Min.)
 - [x] Fehlermeldungen aus dem Service in der Oberfläche anzeigen (Verantwortlich: Hannah, 10 Min.)
-- [ ] Code Review durch ein anderes Teammitglied (Verantwortlich: Pair 2, wird im Online-Teamtreffen am Dienstag, 15.12.2026 final festgelegt, 30 Min.)
+- [x] Code Review durch ein anderes Teammitglied (Verantwortlich: Pair 2, wird im Online-Teamtreffen am Dienstag, 15.12.2026 final festgelegt, 30 Min.)
+      -> Review im Weekly am 15.12. durch alle Teammitglieder mit anschließendem Austausch
 
 ## Teamaufteilung
 *Vorläufig so im Team abgesprochen (Stand 14.12.2026). Die finale Absprache erfolgt im Online-Teamtreffen am Dienstag, 15.12.2026.*
