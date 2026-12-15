@@ -7,46 +7,46 @@
 **Geprüfte Dateien:** `service/AnmeldeService.java`, `ui/AnmeldeFenster.java`, `ui/Stil.java`, `domain/Nutzer.java`
 
 > Diese Datei füllt der **Reviewer** aus. Die Checkliste stammt aus Übungsblatt 9.
+> - Review im Weekly (15.12.) durch die Gruppe
 
 ## Checkliste
 
 ### Naming & Lesbarkeit
-- [ ] Sind Klassen-, Methoden- und Variablennamen aussagekräftig?
-- [ ] Folgt der Code den Naming Conventions (PascalCase, camelCase, UPPER_SNAKE_CASE)?
-- [ ] Ist der Code auch ohne Kommentare verständlich?
+- [x] Sind Klassen-, Methoden- und Variablennamen aussagekräftig?
+- [x] Folgt der Code den Naming Conventions (PascalCase, camelCase, UPPER_SNAKE_CASE)?
+- [x] Ist der Code auch ohne Kommentare verständlich?
 
 ### Clean Code Prinzipien
-- [ ] Werden DRY, SRP, KISS eingehalten?
-- [ ] Keine Magic Numbers im Code?
-- [ ] Sind Methoden kurz und fokussiert (eine Aufgabe)?
+- [x] Werden DRY, SRP, KISS eingehalten?
+- [x] Keine Magic Numbers im Code?
+- [x] Sind Methoden kurz und fokussiert (eine Aufgabe)?
 
 ### Code-Struktur
-- [ ] Folgt der Code der Architektur aus Woche 8 (ui → service → repository)?
-- [ ] Sind Klassen sinnvoll organisiert?
-- [ ] Gibt es eine klare Trennung von Verantwortlichkeiten?
+- [x] Folgt der Code der Architektur aus Woche 8 (ui → service → repository)?
+- [x] Sind Klassen sinnvoll organisiert?
+- [x] Gibt es eine klare Trennung von Verantwortlichkeiten?
 
 ### Fehlerbehandlung
-- [ ] Werden Eingaben validiert?
-- [ ] Gibt es sinnvolles Exception-Handling?
-- [ ] Sind Fehlermeldungen hilfreich für Nutzer/Entwickler?
+- [x] Werden Eingaben validiert?
+- [x] Gibt es sinnvolles Exception-Handling?
+- [x] Sind Fehlermeldungen hilfreich für Nutzer/Entwickler?
 
 ### Dokumentation
-- [ ] Sind komplexe Stellen kommentiert (WARUM, nicht WAS)?
-- [ ] Gibt es JavaDoc für öffentliche Methoden?
-- [ ] Sind Annahmen und Einschränkungen dokumentiert?
+- [x] Sind komplexe Stellen kommentiert (WARUM, nicht WAS)?
+- [x] Gibt es JavaDoc für öffentliche Methoden?
+- [x] Sind Annahmen und Einschränkungen dokumentiert?
 
 ## Positive Aspekte (2–3 Punkte)
-- *(vom Reviewer auszufüllen)*
-- *(vom Reviewer auszufüllen)*
+- Sauberer lesbarer Code, mit sinnvollen Kommentaren
+- Keine Fehler gefunden, volle Funktion im Code
 
 ## Verbesserungsvorschläge (3–5 Punkte)
-1. *(vom Reviewer auszufüllen)*
-2. *(vom Reviewer auszufüllen)*
-3. *(vom Reviewer auszufüllen)*
-
+1. Nutzer vergibt IDs über einen static Zähler, ist das langfristig sinnvoll? -> Probleme beim Neustart durch Reset
+2. Könnte bei Tests auch zum Problem werden
+3. Potenzielle Anzeige-Probleme bei besonders breitem Bild -> Ist eine Änderung überhaupt nötig?
 
 ## Kritische Punkte (falls vorhanden)
-- *(vom Reviewer auszufüllen, ggf. „keine“)*
+- keine
 
 ## Gesamteindruck
-*(vom Reviewer auszufüllen, 2–3 Sätze)*
+Sehr zufrieden - das Projekt kommt gut voran
