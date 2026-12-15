@@ -1,28 +1,32 @@
 /*
- * =====================================================================
- *  StudyBuddy – AnmeldeFenster.java
- * =====================================================================
- *  Das Fenster, das der Nutzer sieht. Gebaut mit "Swing", der
- *  Oberflächen-Bibliothek, die in Java schon eingebaut ist.
+ *  StudyBuddy – AnmeldeFenster.java   (Schicht: ui)
+ *  Fenster: sieht der Nutzer
+ *  gebaut mit "Swing" (Oberflächen-Bibliothek(in Java schon eingebaut)
  *
- *  Das Fenster hat zwei "Seiten", zwischen denen wir umschalten:
+ *  Fenster 2 "Seiten", zwischen denen wir umschalten:
  *    Seite "login"       -> E-Mail, Passwort, Knopf "Anmelden"
- *    Seite "begruessung" -> Teddybär winkt und sagt Hallo (F02)
+ *    Seite "begruessung" -> Teddybär winkt & sagt Hallo (F02)
  *
- *  Wichtige Swing-Begriffe:
- *    JFrame     = das Fenster selbst
+ *  wichtige Begriffe:
+ *    JFrame     = Fenster selbst
  *    JPanel     = eine Fläche, auf die man Elemente legt
  *    JLabel     = ein Text oder Bild
  *    JTextField = ein Eingabefeld
  *    JPasswordField = Eingabefeld, das Punkte statt Buchstaben zeigt
  *    JButton    = ein Knopf
- * =====================================================================
+ *
+ *  Architektur: Fenster spricht NUR mit AnmeldeService, nie direkt mit Repository (3-Schichten-Regel: ui -> service -> repository)
  */
+
+package de.studybuddy.ui;
+
+import de.studybuddy.domain.Nutzer;
+import de.studybuddy.service.AnmeldeService;
 
 import javax.swing.*;   // alle Swing-Bausteine (JFrame, JButton, ...)
 import java.awt.*;      // Farben, Schriften, Layouts
 
-// "extends JFrame": Klasse IST ein Fenster & erbt alles, was ein normales Fenster kann (Titel, Größe, sichtbar machen, ...)
+// "extends JFrame": Klasse ist ein Fenster & erbt alles, was ein normales Fenster kann (Titel, Größe, sichtbar machen, ...)
 public class AnmeldeFenster extends JFrame {
 
     // -----------------------------------------------------------------
@@ -33,46 +37,42 @@ public class AnmeldeFenster extends JFrame {
     private final Color ROT = new Color(179, 38, 30);
 
     // -----------------------------------------------------------------
-    //  Bestandteile, auf die wir später noch zugreifen müssen (deshalb hier oben als "Attribute" und nicht nur lokal)
+    //  Bestandteile, auf die wir später noch zugreifen müssen (deshalb hier oben als "Attribute" & nicht nur lokal)
     // -----------------------------------------------------------------
-    private AnmeldeLogik logik;                          // die Prüf-Logik aus der anderen Datei
+    private final AnmeldeService anmeldeService;         // Prüf-Logik aus Service-Schicht
     private JTextField emailFeld = new JTextField();
     private JPasswordField passwortFeld = new JPasswordField();
-    private JLabel fehlerText = new JLabel(" ");          // " " statt "", damit die Zeile Platz behält
+    private JLabel fehlerText = new JLabel(" ");          // " " statt "", damit Zeile Platz behält
     private JLabel begruessungText = new JLabel("Hallo!");
 
-    // Zum Umschalten zwischen den zwei Seiten
+    // Umschalten zwischen 2 Seiten
     private CardLayout seitenWechsler = new CardLayout();
     private JPanel seiten = new JPanel(seitenWechsler);
 
 
-    // =================================================================
-    //  Konstruktor: wird einmal aufgerufen, wenn das Fenster erzeugt wird
-    // =================================================================
-    public AnmeldeFenster(AnmeldeLogik logik) {
-        this.logik = logik;
+    //  Konstruktor: einmal aufgerufen, wenn Fenster erzeugt wird
+    public AnmeldeFenster(AnmeldeService anmeldeService) {
+        this.anmeldeService = anmeldeService;
 
-        // Grundeinstellungen des Fensters
+        // Grundeinstellungen Fenster
         setTitle("StudyBuddy – Anmelden");
         setSize(420, 600);                         // Breite, Höhe in Pixeln
-        setLocationRelativeTo(null);               // in der Bildschirmmitte öffnen
-        setDefaultCloseOperation(EXIT_ON_CLOSE);   // Programm beenden, wenn man das Fenster schließt
+        setLocationRelativeTo(null);               // in Bildschirmmitte öffnen
+        setDefaultCloseOperation(EXIT_ON_CLOSE);   // Programm beenden, wenn man Fenster schließt
 
-        // Beide Seiten bauen und dem Seitenwechsler geben
+        // beide Seiten bauen & Seitenwechsler geben
         seiten.add(loginSeiteBauen(), "login");
         seiten.add(begruessungsSeiteBauen(), "begruessung");
         add(seiten);
 
-        // Enter-Taste soll wie ein Klick auf "Anmelden" wirken
+        // Enter-Taste: wie Klick auf "Anmelden"
         getRootPane().setDefaultButton(anmeldenKnopf);
     }
 
 
-    // =================================================================
     //  1. Seite: Anmeldeformular
-    // =================================================================
 
-    // Knopf auch im Konstruktor (für die Enter-Taste)
+    // Knopf auch im Konstruktor (für Enter-Taste)
     private JButton anmeldenKnopf = new JButton("Anmelden");
 
     private JPanel loginSeiteBauen() {
@@ -100,7 +100,7 @@ public class AnmeldeFenster extends JFrame {
 
         // Knopf "Anmelden"
         knopfGestalten(anmeldenKnopf);
-        // Klick -> Methode anmeldenGeklickt() aufrufen.
+        // Klick -> Methode anmeldenGeklickt() aufrufen
         // "e -> ..." ist eine Kurzschreibweise (Lambda) für "wenn geklickt, dann ..."
         anmeldenKnopf.addActionListener(e -> anmeldenGeklickt());
         seite.add(anmeldenKnopf);
@@ -110,16 +110,14 @@ public class AnmeldeFenster extends JFrame {
         fehlerText.setForeground(ROT);
         seite.add(fehlerText);
 
-        // Alle Felder gleich breit machen und linksbündig ausrichten - sieht besser aus
+        // alle Felder gleich breit machen & linksbündig ausrichten -> sieht besser aus
         felderAusrichten(seite);
         return seite;
     }
 
 
-    // =================================================================
-    // 2. Seite: Begrüßung durch den Teddybären (F02)
-    // Die Seite sieht man nach einer erfolgreichen Anmeldung.
-    // =================================================================
+    // 2. Seite: Begrüßung durch Teddybären (F02)
+    // Seite sieht man nach erfolgreicher Anmeldung
     private JPanel begruessungsSeiteBauen() {
         JPanel seite = neueSeite();
 
@@ -130,8 +128,8 @@ public class AnmeldeFenster extends JFrame {
         //Platz zwischen Bild & Text -> sieht besser aus
         seite.add(Box.createVerticalStrut(16));
 
-        //Text groß und fett in dunkelbraun
-        //der Name wird erst bei der Anmeldung eingesetzt
+        //Text groß & fett in dunkelbraun
+        //Name erst bei Anmeldung eingesetzt
         begruessungText.setFont(new Font("SansSerif", Font.BOLD, 24));
         begruessungText.setForeground(BRAUN_DUNKEL);
         seite.add(begruessungText);
@@ -142,7 +140,7 @@ public class AnmeldeFenster extends JFrame {
         //Platz lassen vor Abmelden Knopf
         seite.add(Box.createVerticalStrut(24));
 
-        // Knopf "Abmelden" (in der passenden Farbe) erstellen
+        // Knopf "Abmelden" (in passender Farbe) erstellen
         JButton abmeldenKnopf = new JButton("Abmelden");
         knopfGestalten(abmeldenKnopf);
 
@@ -156,7 +154,7 @@ public class AnmeldeFenster extends JFrame {
         //Knopf auf Seite ablegen
         seite.add(abmeldenKnopf);
 
-        //gut ausrichten alles (soll ja auch gut aussehen)
+        //gut ausrichten alles
         felderAusrichten(seite);
 
         //fertige Seite
@@ -164,52 +162,49 @@ public class AnmeldeFenster extends JFrame {
     }
 
 
-    // =================================================================
     // Klick auf "Anmelden"
     // Methode läuft immer, wenn "Anmelden" geklickt wird/Enter gedrückt wird
-    // =================================================================
     private void anmeldenGeklickt() {
 
-        // 1. Eingaben aus den Feldern holen
+        // 1. Eingaben aus Feldern holen
         String email = emailFeld.getText();
         String passwort = new String(passwortFeld.getPassword());
 
         // 2. Ist ein Feld leer?
         if (email.isBlank() || passwort.isEmpty()) {
             fehlerText.setText("Bitte E-Mail und Passwort eingeben.");
-            return;   // beendet die Methode –> der Rest wird übersprungen
+            return;   // beendet Methode –> Rest übersprungen
         }
 
         // 3. Ist es eine Hochschul-Adresse? (F01)
-        // (hier: wenn es keine ist, dann...)
-        if (!logik.istUniEmail(email)) {
+        // (hier: wenn keine, dann...)
+        if (!anmeldeService.istUniEmail(email)) {
             fehlerText.setText("Nur Hochschul-Adressen (@bht-berlin.de) erlaubt.");
             return;
         }
 
-        // 4. Passen E-Mail und Passwort?
-        String name = logik.anmelden(email, passwort);
-        passwortFeld.setText("");   // Passwort-Feld wird immer geleert, egal ob richtig o. falsch
+        // 4. Passen E-Mail & Passwort?
+        Nutzer nutzer = anmeldeService.anmelden(email, passwort);
+        passwortFeld.setText("");   // Passwort-Feld immer geleert, egal ob richtig/ falsch
 
-        //Wenn kein Name zurückkommt, dann war etwas falsch
-        if (name == null) {
-            // Absichtlich allgemein: nicht verraten, ob E-Mail existiert o. nur  Passwort falsch -> verhindert herausfinden, welche Adressen registriert
+        //wenn kein Nutzer zurückkommt, dann etwas falsch
+        if (nutzer == null) {
+            // absichtlich allgemein: nicht verraten, ob E-Mail existiert/ nur  Passwort falsch -> verhindert herausfinden, welche Adressen registriert
             fehlerText.setText("E-Mail-Adresse oder Passwort ist falsch.");
             return;
         }
 
-        // 5. Alles ist richtig -> Begrüßung anzeigen (F02)
-        begruessungText.setText("Hallo " + name + "!");
+        // 5. alles richtig -> Begrüßung anzeigen (F02)
+        begruessungText.setText("Hallo " + nutzer.getName() + "!");
         seitenWechsler.show(seiten, "begruessung");
     }
 
 
-    // =================================================================
+
     //  Hilfsmethoden:für Aufgaben, die mehrmals vorkommen
-    // =================================================================
 
     //leere Seite erstellen
-    //wird für beide Seiten benötigt
+    //für beide Seiten
     private JPanel neueSeite() {
         //neue leere Fläche
         JPanel seite = new JPanel();
@@ -223,8 +218,8 @@ public class AnmeldeFenster extends JFrame {
         return seite;
     }
 
-    //Knopf in den gewünschten Farben gestalten
-    //genutzt für "Anmelden" & "Abmelden"
+    //Knopf in gewünschten Farben gestalten
+    //für "Anmelden" & "Abmelden"
     private void knopfGestalten(JButton knopf) {
         knopf.setBackground(BRAUN); //Hintergrund: braun
         knopf.setForeground(Color.WHITE); //Schrift: weiß
@@ -236,11 +231,11 @@ public class AnmeldeFenster extends JFrame {
 
   // Elemente ausrichten (linksbündig)
     private void felderAusrichten(JPanel seite) {
-        //Jedes Element durchgehen
+        //jedes Element durchgehen
         for (Component teil : seite.getComponents()) {
             //linksbündig ausrichten
             ((JComponent) teil).setAlignmentX(Component.LEFT_ALIGNMENT);
-            //Eingabefeld o. Knopf? -> so breit wie möglich (aber nur 40 Pixel hoch)
+            //Eingabefeld/ Knopf? -> so breit wie möglich (aber nur 40 Pixel hoch)
             if (teil instanceof JTextField || teil instanceof JButton) {
                 // volle Breite, aber feste Höhe von 40 Pixeln
                 teil.setMaximumSize(new Dimension(Integer.MAX_VALUE, 40));
@@ -254,7 +249,7 @@ public class AnmeldeFenster extends JFrame {
         // Bild (aus Datei) laden
         ImageIcon original = new ImageIcon(pfad);
 
-        // Bild nicht gefunden - Breite 0 o. kleiner
+        // Bild nicht gefunden - Breite 0/ kleiner
         if (original.getIconWidth() <= 0) {
             System.out.println("Bild nicht gefunden: " + pfad); //Hinweis
             return new JLabel("StudyBuddy"); //stattdessen Text

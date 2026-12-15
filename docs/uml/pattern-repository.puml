@@ -1,0 +1,49 @@
+@startuml pattern-repository
+' StudyBuddy – Repository Pattern (Übungsblatt 8, Aufgabe 2b)
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam class {
+  BackgroundColor #FFF8F0
+  BorderColor #9E5228
+  ArrowColor #4A2C18
+}
+hide circle
+hide empty members
+title Repository Pattern – NutzerRepository
+
+class AnmeldeService {
+  - repository: NutzerRepository
+  --
+  + registrieren(email, name, passwort): void
+  + anmelden(email, passwort): Nutzer
+}
+
+interface NutzerRepository <<interface>> {
+  + speichern(nutzer: Nutzer): void
+  + findeNachEmail(email: String): Nutzer
+  + existiert(email: String): boolean
+}
+
+class InMemoryNutzerRepository {
+  - nutzerNachEmail: Map<String, Nutzer>
+}
+
+class "DatenbankNutzerRepository" as DB <<später>> #EEEEEE
+
+class Nutzer {
+  - email: String
+  - name: String
+  - passwortHash: String
+}
+
+AnmeldeService --> NutzerRepository : nutzt >
+InMemoryNutzerRepository ..|> NutzerRepository
+DB ..|> NutzerRepository
+NutzerRepository ..> Nutzer : speichert >
+
+note bottom of NutzerRepository
+  AnmeldeService kennt nur das Interface (DIP).
+  Welche Umsetzung benutzt wird, entscheidet Main.
+end note
+@enduml

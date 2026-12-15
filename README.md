@@ -32,14 +32,34 @@ StudyBuddy/
 ├── docs/               Projektdokumentation (Anforderungen, Diagramme, Architektur)
 │    ├── anforderungen  Anforderungsliste als .xlsx
 │    └── uml            Diagramme als .puml (PlantUML Text)
-├── src/                Quellcode
-├── tests/              Unit- und Integrationstests
+├── src/main/java/de/studybuddy/
+│    ├── ui             Oberfläche (Swing-Fenster)
+│    ├── service        Geschäftslogik (Anmeldung, Passwort-Hashing)
+│    ├── repository     Datenzugriff (Nutzer speichern/finden)
+│    ├── domain         Fachklassen aus dem Klassendiagramm
+│    └── Main.java      Startpunkt
+├── tests/              Unit- und Integrationstests (JUnit 5)
 ├── StudyBuddy_Bilder/  Logos, Avatar, Emojis und weitere Grafiken
+├── pom.xml             Maven-Konfiguration
 ├── LICENSE             Apache-2.0
 ├── README.md           Projektbeschreibung (diese Datei)
 ├── WORKFLOW.md         Team-Workflow, Branching-Strategie, Commit-Konventionen
 └── .gitignore          Dateien, die nicht versioniert werden
 ```
+## Aktueller Stand (Sprint 8–9)
+
+**Architektur:** 3-Schichten-Architektur, Details im [Architektur-Dokument](./docs/architektur-dokument.md)
+
+**Implementiert:**
+- ✅ Anmeldung nur mit Hochschul-E-Mail (F01), Passwörter gehasht mit PBKDF2 (NF01)
+- ✅ Begrüßung durch den Teddybären (F02)
+- ⏳ Registrieren-Oberfläche (geplant)
+
+## Starten
+
+1. Projekt in IntelliJ öffnen, `pom.xml` als Maven-Projekt laden
+2. `src/main/java/de/studybuddy/Main.java` ausführen
+3. Testkonto: `test@bht-berlin.de` / `StudyBuddy2026!`
 
 ## Team und Rollen
 

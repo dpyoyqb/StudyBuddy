@@ -1,0 +1,60 @@
+@startuml architektur-diagramm
+' StudyBuddy – Architektur-Übersicht, 3-Schichten-Architektur (Übungsblatt 8, Aufgabe 3b)
+' Schwarz = schon implementiert, grau = geplant (aus Klassendiagramm v1.0)
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam package {
+  BackgroundColor #FFF8F0
+  BorderColor #9E5228
+}
+skinparam rectangle {
+  BackgroundColor #FFFFFF
+  BorderColor #9E5228
+}
+skinparam ArrowColor #4A2C18
+title StudyBuddy – 3-Schichten-Architektur
+
+package "ui  (Präsentation, Java Swing)" as UI {
+  rectangle "AnmeldeFenster" as AF
+  rectangle "DokumentAnsicht" as DA #EEEEEE
+  rectangle "LernbereichAnsicht" as LA #EEEEEE
+}
+
+package "service  (Geschäftslogik)" as SV {
+  rectangle "AnmeldeService" as AS
+  rectangle "PasswortHasher\n<<Strategy>>" as PH
+  rectangle "DokumentService" as DS #EEEEEE
+  rectangle "LernbereichService" as LS #EEEEEE
+}
+
+package "repository  (Datenzugriff)" as RP {
+  rectangle "NutzerRepository\n<<Repository>>" as NR
+  rectangle "DokumentRepository" as DR #EEEEEE
+}
+
+package "domain  (Fachklassen aus Klassendiagramm)" as DM {
+  rectangle "Nutzer" as NU
+  rectangle "Dokument, Frage, Antwort,\nLernbereich, Einladungslink, Avatar" as REST #EEEEEE
+}
+
+rectangle "Speicher\n(heute: Arbeitsspeicher,\nspäter: SQLite)" as DB
+
+AF --> AS
+DA -[#999999]-> DS
+LA -[#999999]-> LS
+AS --> PH
+AS --> NR
+DS -[#999999]-> DR
+NR --> DB
+DR -[#999999]-> DB
+
+UI ..> DM : nutzt
+SV ..> DM : nutzt
+RP ..> DM : nutzt
+
+note right of SV
+  Regel: Jede Schicht spricht nur mit der
+  Schicht direkt darunter.
+  ui darf NICHT direkt aufs repository zugreifen.
+end note
+@enduml

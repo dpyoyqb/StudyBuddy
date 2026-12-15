@@ -1,0 +1,42 @@
+@startuml pattern-strategy
+' StudyBuddy – Strategy Pattern (Übungsblatt 8, Aufgabe 2b)
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam class {
+  BackgroundColor #FFF8F0
+  BorderColor #9E5228
+  ArrowColor #4A2C18
+}
+hide circle
+hide empty members
+title Strategy Pattern – PasswortHasher
+
+class AnmeldeService {
+  - hasher: PasswortHasher
+}
+
+interface PasswortHasher <<interface>> {
+  + hashErzeugen(passwort: String): String
+  + passwortPruefen(passwort: String, gespeicherterHash: String): boolean
+}
+
+class Pbkdf2PasswortHasher {
+  - ITERATIONEN: int = 210000
+}
+
+class Argon2PasswortHasher <<später>> #EEEEEE {
+  - speicherKB: int
+  - durchlaeufe: int
+}
+
+AnmeldeService --> PasswortHasher : nutzt >
+Pbkdf2PasswortHasher ..|> PasswortHasher
+Argon2PasswortHasher ..|> PasswortHasher
+
+note bottom of PasswortHasher
+  AnmeldeService kennt nur das Interface.
+  Wechsel PBKDF2 -> Argon2 (NF01): neue Klasse,
+  in Main austauschen – AnmeldeService bleibt unverändert (OCP).
+end note
+@enduml
