@@ -98,9 +98,7 @@ public class AnmeldeFenster extends JFrame {
     }
 
 
-    // =================================================================
     //  Seiten bauen
-    // =================================================================
 
     private JPanel loginSeiteBauen() {
         JPanel seite = Stil.neueSeite();
@@ -176,11 +174,9 @@ public class AnmeldeFenster extends JFrame {
     }
 
 
-    // =================================================================
     //  Klick-Aktionen
-    // =================================================================
 
-    // läuft bei Klick auf "Anmelden" oder Enter
+    // läuft bei Klick auf "Anmelden"/ Enter
     private void anmeldenGeklickt() {
         String email = loginEmailFeld.getText();
         String passwort = new String(loginPasswortFeld.getPassword());
@@ -232,9 +228,7 @@ public class AnmeldeFenster extends JFrame {
     }
 
 
-    // =================================================================
     //  Hilfsmethoden
-    // =================================================================
 
     /** wechselt die Seite & räumt alle Eingaben auf, damit keine alten Daten stehen bleiben */
     private void seiteZeigen(String seitenName) {
