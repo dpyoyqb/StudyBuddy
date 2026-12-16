@@ -53,7 +53,7 @@ StudyBuddy/
 **Implementiert:**
 - ✅ Anmeldung nur mit Hochschul-E-Mail (F01), Passwörter gehasht mit PBKDF2 (NF01)
 - ✅ Begrüßung durch den Teddybären (F02)
-- ⏳ Registrieren-Oberfläche (geplant)
+- ✅ Registrieren mit Hochschul-E-Mail (F01)
 
 ## Starten
 
