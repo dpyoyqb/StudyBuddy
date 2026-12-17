@@ -3,7 +3,7 @@
   StudyBuddy – Maven-Konfiguration (Build-Tool, siehe docs/technologie-stack.md)
   - Quellcode:  src/main/java
   - Tests:      tests/            (so verlangt es Blatt 9/10)
-  - JUnit 5 ist schon eingetragen, damit Blatt 10 direkt losgehen kann.
+  - JUnit 5 für Tests, JaCoCo für Code Coverage (Blatt 10)
 -->
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
@@ -37,6 +37,36 @@
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
                 <version>3.2.5</version>
+            </plugin>
+
+            <!-- JaCoCo: misst Code Coverage bei "mvn test" (Blatt 10, Aufgabe 5)
+                 Report danach unter target/site/jacoco/index.html
+                 Ausgenommen: Swing-Oberfläche (ui) und Main – reine Fenster- bzw. Startlogik,
+                 wird nicht per Unit Test, sondern von Hand getestet (Begründung: docs/testing-ergebnis.md) -->
+            <plugin>
+                <groupId>org.jacoco</groupId>
+                <artifactId>jacoco-maven-plugin</artifactId>
+                <version>0.8.11</version>
+                <configuration>
+                    <excludes>
+                        <exclude>de/studybuddy/ui/**</exclude>
+                        <exclude>de/studybuddy/Main.class</exclude>
+                    </excludes>
+                </configuration>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>prepare-agent</goal>
+                        </goals>
+                    </execution>
+                    <execution>
+                        <id>report</id>
+                        <phase>test</phase>
+                        <goals>
+                            <goal>report</goal>
+                        </goals>
+                    </execution>
+                </executions>
             </plugin>
         </plugins>
     </build>
