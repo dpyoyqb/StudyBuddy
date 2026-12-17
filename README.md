@@ -54,6 +54,24 @@ StudyBuddy/
 - ✅ Anmeldung nur mit Hochschul-E-Mail (F01), Passwörter gehasht mit PBKDF2 (NF01)
 - ✅ Begrüßung durch den Teddybären (F02)
 - ✅ Registrieren mit Hochschul-E-Mail (F01)
+- ✅ Standard-Avatar Teddybär für jeden Nutzer (F11, per TDD)
+
+## Tests
+
+**Test-Framework:** JUnit 5  
+**Code Coverage:** 97 % Line Coverage, 100 % Branch Coverage mit JaCoCo (Ziel: ≥ 50 %, ohne Swing-Oberfläche)
+
+**Tests ausführen:**
+- IntelliJ: Rechtsklick auf `tests/` → *Run 'All Tests'*
+- Maven: `mvn test` → Coverage-Report unter `target/site/jacoco/index.html`
+
+**Test-Statistiken:**
+- Unit Tests: 38
+- Integration Tests: 6
+- Gesamt: 44
+- Status: ✅ Alle bestanden
+
+Details: [Testing-Strategie](./docs/testing-strategie.md) · [TDD-Erfahrung](./docs/tdd-erfahrung.md) · [Testing-Ergebnis](./docs/testing-ergebnis.md)
 
 ## Starten
 

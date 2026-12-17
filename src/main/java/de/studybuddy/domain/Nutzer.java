@@ -27,6 +27,7 @@ public class Nutzer {
     private final String name;
     private final String passwortHash;   // "Salt:Hash", niemals Klartext (NF01)
     private int aktivitaetspunkte;       // nicht final: ändert mit jeder Aktivität
+    private final Avatar avatar;         // Komposition: jeder Nutzer hat genau einen eigenen Teddy (F11)
 
     /**
      * Legt neuen Nutzer an.
@@ -41,6 +42,7 @@ public class Nutzer {
         this.name = name;
         this.passwortHash = passwortHash;
         this.aktivitaetspunkte = STARTPUNKTE;
+        this.avatar = new Avatar();
     }
 
     /**
@@ -75,5 +77,9 @@ public class Nutzer {
 
     public int getAktivitaetspunkte() {
         return aktivitaetspunkte;
+    }
+
+    public Avatar getAvatar() {
+        return avatar;
     }
 }
