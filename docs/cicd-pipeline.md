@@ -2,8 +2,6 @@
 
 **Plattform:** GitHub Actions, Konfiguration in `.github/workflows/ci.yml`
 
-> ⚠️ Die mit **TODO** markierten Werte nach dem ersten Pipeline-Lauf eintragen.
-
 ## Automatisierte Schritte
 1. ✅ Code auschecken
 2. ✅ Umgebung einrichten (JDK 17, Temurin)
@@ -21,7 +19,7 @@
 - Bei Pull Requests nach `main`
 
 ## Pipeline-Dauer
-- Durchschnittlich: ca. TODO Sekunden
+- Durchschnittlich: ca. 48 Sekunden (erster Lauf, 20.12.2026)
 
 ## Artefakte
 Herunterladbar auf der Seite des jeweiligen Pipeline-Laufs unter „Artifacts“:
@@ -30,12 +28,12 @@ Herunterladbar auf der Seite des jeweiligen Pipeline-Laufs unter „Artifacts“
 
 ## Links
 - Pipeline-Runs: https://github.com/dpyoyqb/StudyBuddy/actions
-- Letzter erfolgreicher Build: TODO
+- Letzter erfolgreicher Build: https://github.com/dpyoyqb/StudyBuddy/actions/runs/50678697249
 
 ## Erweiterte Features
 
 ### Automatische Versionierung
-- Format: `[Projektversion]` + kurzer Git-Commit, z. B. `0.1.0` + `a1b2c3d`
+- Format: `[Projektversion]` + kurzer Git-Commit, z. B. `0.1.0` + `bd28059`
 - Umgesetzt mit dem `buildnumber-maven-plugin`: Es liest den aktuellen Commit aus.
 - Die Version steht im JAR-Manifest (`Implementation-Version`, `Implementation-Build`) und in der Build-Info-Datei `build-info.properties` (Version, Commit, Build-Zeitpunkt), die beim Build aus `src/main/resources/` befüllt wird.
 - Abweichung vom Blatt-Vorschlag (`1.0.[Commit-Anzahl]`): Der Commit-Hash ist eindeutig und lässt sich direkt in GitHub nachschlagen. Eine Commit-Anzahl wäre in der Pipeline unzuverlässig, weil GitHub Actions standardmäßig nur den letzten Commit auscheckt.
