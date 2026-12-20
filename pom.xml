@@ -1,9 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  StudyBuddy – Maven-Konfiguration (Build-Tool, siehe docs/technologie-stack.md)
+  StudyBuddy – Maven-Konfiguration (Build-Tool, siehe docs/build-system-wahl.md)
   - Quellcode:  src/main/java
+  - Ressourcen: src/main/resources (build-info.properties, wird beim Build befüllt)
   - Tests:      tests/            (so verlangt es Blatt 9/10)
   - JUnit 5 für Tests, JaCoCo für Code Coverage (Blatt 10)
+  - Ausführbare JAR, Versionierung per Git-Commit, Coverage-Quality-Gate (Blatt 11)
+
+  Wichtigste Befehle (Details: docs/build-befehle.md):
+    mvn clean verify   ->  kompilieren, testen, Coverage prüfen, JAR bauen
+    java -jar target/studybuddy-0.1.0.jar   (im Projektordner starten, wegen der Bilder)
 -->
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
@@ -19,7 +25,15 @@
         <maven.compiler.release>17</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <exec.mainClass>de.studybuddy.Main</exec.mainClass>
+        <!-- Quality Gate: so viel Line Coverage muss mindestens erreicht werden (Blatt 11, Aufgabe 4b) -->
+        <coverage.minimum>0.50</coverage.minimum>
     </properties>
+
+    <!-- Git-Repository: braucht das buildnumber-Plugin, um den Commit auszulesen -->
+    <scm>
+        <connection>scm:git:https://github.com/dpyoyqb/StudyBuddy.git</connection>
+        <url>https://github.com/dpyoyqb/StudyBuddy</url>
+    </scm>
 
     <dependencies>
         <dependency>
@@ -32,17 +46,80 @@
 
     <build>
         <testSourceDirectory>tests</testSourceDirectory>
+
+        <!-- Platzhalter wie ${project.version} in src/main/resources werden beim Build ersetzt -->
+        <resources>
+            <resource>
+                <directory>src/main/resources</directory>
+                <filtering>true</filtering>
+            </resource>
+        </resources>
+
         <plugins>
+            <!-- Compiler: Java 17 (Version über maven.compiler.release oben) -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>3.13.0</version>
+            </plugin>
+
+            <!-- Surefire: führt die JUnit-Tests bei "mvn test" aus -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
                 <version>3.2.5</version>
             </plugin>
 
+            <!-- Versionierung (Blatt 11, Aufgabe 4a):
+                 liest den aktuellen Git-Commit (kurz, 7 Zeichen) in ${buildNumber}
+                 und die Build-Zeit in ${timestamp}. Beides landet im JAR-Manifest
+                 und in build-info.properties. -->
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>buildnumber-maven-plugin</artifactId>
+                <version>3.2.0</version>
+                <executions>
+                    <execution>
+                        <phase>validate</phase>
+                        <goals>
+                            <goal>create</goal>
+                        </goals>
+                    </execution>
+                </executions>
+                <configuration>
+                    <shortRevisionLength>7</shortRevisionLength>
+                    <timestampFormat>yyyy-MM-dd HH:mm</timestampFormat>
+                    <!-- nicht abbrechen, wenn es uncommittete Änderungen gibt oder Git fehlt -->
+                    <doCheck>false</doCheck>
+                    <doUpdate>false</doUpdate>
+                    <revisionOnScmFailure>unbekannt</revisionOnScmFailure>
+                </configuration>
+            </plugin>
+
+            <!-- JAR-Plugin: macht die JAR ausführbar (java -jar), Main-Klasse und Version ins Manifest -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-jar-plugin</artifactId>
+                <version>3.4.1</version>
+                <configuration>
+                    <archive>
+                        <manifest>
+                            <mainClass>de.studybuddy.Main</mainClass>
+                            <addDefaultImplementationEntries>true</addDefaultImplementationEntries>
+                        </manifest>
+                        <manifestEntries>
+                            <Implementation-Build>${buildNumber}</Implementation-Build>
+                        </manifestEntries>
+                    </archive>
+                </configuration>
+            </plugin>
+
             <!-- JaCoCo: misst Code Coverage bei "mvn test" (Blatt 10, Aufgabe 5)
                  Report danach unter target/site/jacoco/index.html
                  Ausgenommen: Swing-Oberfläche (ui) und Main – reine Fenster- bzw. Startlogik,
-                 wird nicht per Unit Test, sondern von Hand getestet (Begründung: docs/testing-ergebnis.md) -->
+                 wird nicht per Unit Test, sondern von Hand getestet (Begründung: docs/testing-ergebnis.md)
+                 Quality Gate (Blatt 11): bei "mvn verify" bricht der Build ab, wenn die
+                 Line Coverage unter coverage.minimum (50 %) fällt. -->
             <plugin>
                 <groupId>org.jacoco</groupId>
                 <artifactId>jacoco-maven-plugin</artifactId>
@@ -65,6 +142,27 @@
                         <goals>
                             <goal>report</goal>
                         </goals>
+                    </execution>
+                    <execution>
+                        <id>coverage-check</id>
+                        <phase>verify</phase>
+                        <goals>
+                            <goal>check</goal>
+                        </goals>
+                        <configuration>
+                            <rules>
+                                <rule>
+                                    <element>BUNDLE</element>
+                                    <limits>
+                                        <limit>
+                                            <counter>LINE</counter>
+                                            <value>COVEREDRATIO</value>
+                                            <minimum>${coverage.minimum}</minimum>
+                                        </limit>
+                                    </limits>
+                                </rule>
+                            </rules>
+                        </configuration>
                     </execution>
                 </executions>
             </plugin>
