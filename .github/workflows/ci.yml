@@ -1,0 +1,73 @@
+# StudyBuddy – CI/CD-Pipeline mit GitHub Actions (Übungsblatt 11, Aufgabe 3)
+# Läuft bei jedem Push auf main und auf Feature-Branches sowie bei Pull Requests nach main.
+# Beschreibung: docs/cicd-pipeline.md
+
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main, 'feature-*', 'fix-*' ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1. Code auschecken
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      # 2. Java 17 einrichten, Maven-Abhängigkeiten werden zwischengespeichert (Cache)
+      - name: Setup JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: maven
+
+      # 3. Kompilieren
+      - name: Kompilieren
+        run: mvn -B clean compile
+
+      # 4. Tests ausführen + Coverage messen (JaCoCo-Report entsteht in der test-Phase)
+      - name: Tests ausführen
+        run: mvn -B test
+
+      # 5. Quality Gate (Coverage >= 50 %) prüfen und JAR bauen
+      #    "verify" führt die Tests noch einmal aus und bricht ab, wenn die Coverage zu niedrig ist
+      - name: Quality Gate & JAR bauen
+        run: mvn -B verify
+
+      # 6. Ergebnis in der Zusammenfassung des Pipeline-Laufs anzeigen
+      - name: Coverage anzeigen
+        if: always()
+        run: |
+          CSV=target/site/jacoco/jacoco.csv
+          if [ -f "$CSV" ]; then
+            COVERAGE=$(awk -F, 'NR>1 {m+=$8; c+=$9} END {if (m+c>0) printf "%d", c*100/(m+c)}' "$CSV")
+            TESTS=$(grep -h -o 'tests="[0-9]*"' target/surefire-reports/TEST-*.xml | grep -o '[0-9]*' | awk '{s+=$1} END {print s}')
+            echo "Line Coverage: ${COVERAGE} %"
+            echo "### Ergebnis" >> "$GITHUB_STEP_SUMMARY"
+            echo "- Tests: ${TESTS}" >> "$GITHUB_STEP_SUMMARY"
+            echo "- Line Coverage: ${COVERAGE} % (Minimum 50 %)" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      # 7. Test- und Coverage-Reports immer hochladen (auch wenn etwas fehlschlägt)
+      - name: Test-Reports hochladen
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-und-coverage-reports
+          path: |
+            target/surefire-reports/
+            target/site/jacoco/
+          if-no-files-found: ignore
+
+      # 8. Fertige JAR als Artefakt speichern
+      - name: JAR hochladen
+        uses: actions/upload-artifact@v4
+        with:
+          name: studybuddy-jar
+          path: target/studybuddy-*.jar

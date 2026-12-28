@@ -1,4 +1,7 @@
 # StudyBuddy
+
+[![CI/CD Pipeline](https://github.com/dpyoyqb/StudyBuddy/actions/workflows/ci.yml/badge.svg)](https://github.com/dpyoyqb/StudyBuddy/actions/workflows/ci.yml)
+
 Software für Studierende
 von Studierenden
 
@@ -38,9 +41,11 @@ StudyBuddy/
 │    ├── repository     Datenzugriff (Nutzer speichern/finden)
 │    ├── domain         Fachklassen aus dem Klassendiagramm
 │    └── Main.java      Startpunkt
+│    (src/main/resources: build-info.properties, wird beim Build befüllt)
 ├── tests/              Unit- und Integrationstests (JUnit 5)
+├── .github/workflows/  CI/CD-Pipeline (GitHub Actions)
 ├── StudyBuddy_Bilder/  Logos, Avatar, Emojis und weitere Grafiken
-├── pom.xml             Maven-Konfiguration
+├── pom.xml             Maven-Konfiguration (Build, Tests, Coverage, JAR)
 ├── LICENSE             Apache-2.0
 ├── README.md           Projektbeschreibung (diese Datei)
 ├── WORKFLOW.md         Team-Workflow, Branching-Strategie, Commit-Konventionen
@@ -73,10 +78,23 @@ StudyBuddy/
 
 Details: [Testing-Strategie](./docs/testing-strategie.md) · [TDD-Erfahrung](./docs/tdd-erfahrung.md) · [Testing-Ergebnis](./docs/testing-ergebnis.md)
 
+## Build & CI/CD
+
+**Build-Tool:** Maven ([Wahl](./docs/build-system-wahl.md) · [Befehle](./docs/build-befehle.md))  
+**Pipeline:** GitHub Actions, läuft bei jedem Push und Pull Request ([Beschreibung](./docs/cicd-pipeline.md) · [Pipeline-Läufe](https://github.com/dpyoyqb/StudyBuddy/actions))
+
+**Status:**
+- Build: ✅ Passing
+- Tests: ✅ 44/44 bestanden
+- Coverage: 97 % (Quality Gate: ≥ 50 %)
+
+Alles bauen und prüfen: `mvn clean verify` → JAR unter `target/studybuddy-0.1.0.jar`
+
 ## Starten
 
 1. Projekt in IntelliJ öffnen, `pom.xml` als Maven-Projekt laden
 2. `src/main/java/de/studybuddy/Main.java` ausführen
+   – oder die gebaute JAR im Projektordner starten: `java -jar target/studybuddy-0.1.0.jar`
 3. Testkonto: `test@bht-berlin.de` / `StudyBuddy2026!`
 
 ## Team und Rollen
